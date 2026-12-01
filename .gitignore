@@ -2,6 +2,10 @@
 .env.*
 .DS_Store
 service.json
+# prospection pipeline state (lead data, journals, logs) - protocol only, never the mutable state
+/ai-driven/skills/prospection-memory/state/
+/ai-driven/skills/prospection-memory/documents/
+/ai-driven/skills/prospection-memory/documents/.gitkeep
 /ai-driven/claude/.claude/agents
 /ai-driven/claude/.claude/skills/
 /ai-driven/opencode/.opencode/agents/

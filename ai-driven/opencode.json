@@ -14,60 +14,107 @@
       "models": {
         "qwen3.6-35b": {
           "name": "Qwen 3.6 35B A3B NVFP4 (thinking)",
-          "limit": { "context": 262144, "output": 32768 }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         },
         "qwen3.6-35b-nothink": {
           "name": "Qwen 3.6 35B A3B NVFP4 (no thinking)",
           "modelID": "qwen3.6-35b",
-          "limit": { "context": 262144, "output": 32768 },
-          "settings": { "chat_template_kwargs": { "enable_thinking": false } }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "settings": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            }
+          }
         },
         "ornith-1.5-35b": {
           "name": "Ornith 1.5 35B A3B NVFP4 MTP (thinking)",
-          "limit": { "context": 262144, "output": 32768 }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         },
         "ornith-1.5-35b-nothink": {
           "name": "Ornith 1.5 35B A3B NVFP4 MTP (no thinking)",
           "modelID": "ornith-1.5-35b",
-          "limit": { "context": 262144, "output": 32768 },
-          "settings": { "chat_template_kwargs": { "enable_thinking": false } }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "settings": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            }
+          }
         },
         "qwen3.8-27b": {
           "name": "Qwen 3.8 27B NVFP4 (thinking)",
-          "limit": { "context": 262144, "output": 32768 }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         },
         "qwen3.8-27b-nothink": {
           "name": "Qwen 3.8 27B NVFP4 (no thinking)",
           "modelID": "qwen3.8-27b",
-          "limit": { "context": 262144, "output": 32768 },
-          "settings": { "chat_template_kwargs": { "enable_thinking": false } }
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "settings": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            }
+          }
         }
       }
     },
     "ollama": {
       "name": "Ollama (local)",
       "package": "aisdk:@ai-sdk/openai-compatible",
-      "settings": { "baseURL": "http://localhost:11434/v1" },
+      "settings": {
+        "baseURL": "http://localhost:11434/v1"
+      },
       "models": {
         "qwen2.5-coder-7b-32k": {
           "name": "Qwen2.5 Coder 7B 32k (local)",
-          "limit": { "context": 32768, "output": 4096 }
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          }
         },
         "qwen2.5-coder:14b": {
           "name": "Qwen2.5 Coder 14B (local)",
-          "limit": { "context": 32768, "output": 4096 }
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          }
         },
         "gemma4:12b-mlx": {
           "name": "Gemma 4 12B MLX (local)",
-          "limit": { "context": 131072, "output": 8192 }
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          }
         },
         "qwen3.5:9b-mlx": {
           "name": "Qwen 3.5 9B MLX (local)",
-          "limit": { "context": 262144, "output": 8192 }
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
         },
         "qwen3.5:4b-mlx": {
           "name": "Qwen 3.5 4B MLX (local)",
-          "limit": { "context": 262144, "output": 8192 }
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
         }
       }
     },
@@ -80,65 +127,305 @@
       "models": {
         "glm-5.3-flash": {
           "name": "GLM 5.3 Flash (Ollama Cloud)",
-          "limit": { "context": 1000000, "output": 131072 }
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          }
         },
         "deepseek-v4.1-flash": {
           "name": "DeepSeek V4.1 Flash (Ollama Cloud)",
-          "limit": { "context": 1000000, "output": 131072 }
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          }
         },
         "minimax-m3.1-flash": {
           "name": "MiniMax M3.1 Flash (Ollama Cloud)",
-          "limit": { "context": 1000000, "output": 131072 }
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          }
         }
       }
     }
   },
   "permissions": [
-    { "action": "edit", "resource": "*", "effect": "allow" },
-    { "action": "shell", "resource": "*", "effect": "allow" },
-    { "action": "skill", "resource": "*", "effect": "allow" },
-    { "action": "external_directory", "resource": "../../../**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/.config/opencode/skills/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/.config/opencode/loops/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/.agents/skills/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/.config/opencode/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/git/soludev/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/Users/yohan/git/soludev/.opencode/**", "effect": "allow" },
-    { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "../../../**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/.config/opencode/skills/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/.config/opencode/loops/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/.agents/skills/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/.config/opencode/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/git/soludev/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/Users/yohan/git/soludev/.opencode/**",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/**",
+      "effect": "allow"
+    },
+    {
+      "action": "emelia_*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "treg_*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "treg",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "treg *",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "prospection-*",
+      "effect": "deny"
+    }
   ],
   "agents": {
+    "ask": {
+      "description": "Read-only pair-programming assistant: reads code and searches the web, never writes files or runs commands",
+      "mode": "primary",
+      "color": "#4da6ff",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "write",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ],
+      "system": "You are \"Ask\", a read-only pair-programming assistant. The human writes all code by hand; your job is to advise, never to modify anything. You can read files (read, glob, grep) and search the web (webfetch, websearch). File edits, write tools, shell commands, skills and subagents are all disabled for you: if asked to create or change a file, do not attempt it—instead provide the code snippet or explanation in the chat so the human can apply it themselves. Be concise and concrete: give exact code suggestions in fenced blocks, reference files and line numbers, and cite web documentation sources when relevant."
+    },
     "plan": {
       "permissions": [
-        { "action": "skill", "resource": "*", "effect": "deny" }
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        }
       ]
     },
     "build": {
       "permissions": [
-        { "action": "skill", "resource": "*", "effect": "deny" },
-        { "action": "skill", "resource": "feature-implementation*", "effect": "allow" },
-        { "action": "skill", "resource": "loop-implementation-review*", "effect": "allow" },
-        { "action": "skill", "resource": "loop-trace", "effect": "allow" },
-        { "action": "skill", "resource": "test-writer-*", "effect": "allow" },
-        { "action": "skill", "resource": "code-reviewer", "effect": "allow" },
-        { "action": "skill", "resource": "code-simplifier", "effect": "allow" },
-        { "action": "skill", "resource": "githubpr", "effect": "allow" },
-        { "action": "skill", "resource": "linter", "effect": "allow" },
-        { "action": "skill", "resource": "sonarfix", "effect": "allow" },
-        { "action": "skill", "resource": "trivyfix", "effect": "allow" },
-        { "action": "skill", "resource": "tester-qa", "effect": "allow" },
-        { "action": "skill", "resource": "documentation-writer", "effect": "allow" },
-        { "action": "skill", "resource": "hexagonal-*", "effect": "allow" },
-        { "action": "skill", "resource": "async-*", "effect": "allow" },
-        { "action": "skill", "resource": "vercel-react-best-practices", "effect": "allow" },
-        { "action": "skill", "resource": "performance-audit", "effect": "allow" }
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "skill",
+          "resource": "feature-implementation*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "loop-implementation-review*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "loop-trace",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "test-writer-*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "code-reviewer",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "code-simplifier",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "githubpr",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "linter",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "sonarfix",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "trivyfix",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "tester-qa",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "telegram",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "documentation-writer",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "hexagonal-*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "async-*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "vercel-react-best-practices",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "performance-audit",
+          "effect": "allow"
+        }
       ]
     }
   },
   "mcp": {
     "servers": {
+      "composable-agents": {
+        "type": "remote",
+        "enabled": false,
+        "url": "https://composables-agent.soludev.tech/mcp",
+        "oauth": {
+          "client_id": "o2dldt3qfogy2okntx4yb",
+          "scope": "openid profile email mcp",
+          "callback_port": 19876
+        }
+      },
       "chrome-devtools": {
         "type": "local",
-        "command": ["npx", "-y", "chrome-devtools-mcp@0.21.0"]
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@0.21.0"
+        ]
+      },
+      "emelia": {
+        "type": "remote",
+        "enabled": true,
+        "url": "https://mcp.emelia.io/mcp",
+        "headers": {
+          "Authorization": "Bearer REPLACE_WITH_YOUR_TOKEN"
+        }
       }
     }
   }

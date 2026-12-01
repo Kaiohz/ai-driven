@@ -27,7 +27,7 @@ prompt-rules/
     ├── agents-spark/                   # Profile: spark (soludevtech LiteLLM models)
     ├── agents-hybrid/                  # Profile: hybrid (mixed models)
     │
-    ├── skills/                         # 33 skills (+ _shared/ trace helpers)
+    ├── skills/                         # 40 skills (+ _shared/ trace helpers) — includes the 7 outbound-prospection skills
     ├── commands/                       # 32 command shims (one per manually-invocable skill — `telegram` is loop-invoked, no shim)
     │
     ├── opencode.json                   # Main config — API keys REDACTED
@@ -50,14 +50,21 @@ REPO=ai-driven
 rsync -a --delete --exclude='.DS_Store' --exclude='.git' "$LIVE/agents-cloud/" "$REPO/agents-cloud/"
 rsync -a --delete --exclude='.DS_Store' --exclude='.git' "$LIVE/agents-spark/"  "$REPO/agents-spark/"
 rsync -a --delete --exclude='.DS_Store' --exclude='.git' "$LIVE/agents-hybrid/" "$REPO/agents-hybrid/"
-rsync -a --delete --exclude='.DS_Store' --exclude='.git' "$LIVE/skills/"       "$REPO/skills/"
+rsync -a --delete --exclude='.DS_Store' \
+  --exclude='prospection-memory/state' --exclude='prospection-memory/documents' \
+  "$LIVE/skills/"        "$REPO/skills/"
 rsync -a --delete --exclude='.DS_Store' "$LIVE/commands/"                      "$REPO/commands/"
 rsync -aL --delete --exclude='.DS_Store' "$LIVE/agents/"                       "$REPO/agents/"   # dereference active-profile symlinks
 cp "$LIVE/AGENTS.md" "$LIVE/switch-config.sh" "$LIVE/cli.json" "$LIVE/opencode.jsonc" "$LIVE/opencode.example.json" "$REPO/"
 for f in opencode.json opencode-cloud.json opencode-spark.json; do
-  sed -E 's/"apiKey": "[^"]*"/"apiKey": "REPLACE_WITH_YOUR_API_KEY"/g' "$LIVE/$f" > "$REPO/$f"
+  sed -E 's/"apiKey": "[^"]*"/"apiKey": "REPLACE_WITH_YOUR_API_KEY"/g' "$LIVE/$f" | \
+  sed -E "s/^(.*)(\"Authorization\": \"Bearer )[^\"]*(\")/\1\2REPLACE_WITH_YOUR_TOKEN\3/" > "$REPO/$f"
 done
 ```
+
+> Sync caveats (since the prospection import, 2026-12-01):
+> - `skills/prospection-memory/state/` and `skills/prospection-memory/documents/` hold lead data, journals and logs — gitignored, never committed.
+> - MCP secrets live in `headers` (e.g. the emelia/treg `Authorization: Bearer …`), not only in `apiKey` — the second `sed` above redacts them. Verify with a grep for `Bearer` after every sync.
 
 ## Agent Profiles
 
@@ -78,6 +85,53 @@ The same 11 core agents exist in three profiles with different models. `switch-c
 ./switch-config.sh            # show active profile
 ./switch-config.sh hybrid     # switch (restart TUI sessions afterwards)
 ```
+
+## Outbound Prospection Team (imported from composable-agents, 2026-12-01)
+
+A self-contained outbound sales pipeline (Soludev) imported from the composable-agents
+platform (`prospection-orchestrator` + 6 stage agents), running on OpenCode's agent/skill
+machinery. **These agents are profile-independent REAL files** in `agents/` — `oc-spark` /
+`oc-cloud` / `oc-hybrid` never remove them (the switch only deletes profile symlinks) — and
+each pins `model: ollama-cloud/glm-5.3-flash`, so switching dev profiles does not change the
+brain used for ICP scoring and copywriting.
+
+| Agent | Mode | treg | emelia MCP | Key skills |
+|-------|------|------|------------|------------|
+| `prospection-orchestrator` | `all` (primary or subagent) | ✅ | ✖ (delegates) | prospection-memory, pipeline-ops, icp, owner-profile |
+| `signal-scout` | subagent | ✅ | ✖ | pipeline-ops, icp, treg |
+| `lead-scout` | subagent | ✅ | ✖ | icp, treg |
+| `enricher` | subagent | ✅ | ✖ | enrichment-rules, treg |
+| `qualifier` | subagent | ✖ | ✖ | icp |
+| `copywriter` | subagent | ✖ | ✖ | outreach-copy, owner-profile, compliance |
+| `campaign-launcher` | subagent | ✖ | ✅ **gated** | compliance, pipeline-ops |
+| `reply-handler` | subagent | ✖ | ✅ **gated** | compliance, owner-profile |
+
+**Bidirectional isolation** (3 layers, identical on both machines running the pipeline):
+
+1. **Global `opencode.json` rules (last in the permissions array, they win over the earlier
+   `allow` rules)**: `emelia_*` ✖, `treg_*` ✖, shell `treg*` ✖, skill `prospection-*` ✖ —
+   so no coding agent can touch Emelia, treg or the prospection skills.
+2. **Prospection agent frontmatter** refines those denies: blanket `skill *` and `mcp_*` denies
+   (blocking every coding skill and every other MCP server: chrome-devtools, composable-agents…),
+   then the exact allows from the table above. Only the orchestrator may launch the 7 stage
+   agents (`subagent` permission); it may edit only `skills/prospection-memory/**`.
+3. **HITL mirror of the composable gates**: `ask` effect on
+   `emelia_schedule_campaign_start`, `emelia_start_campaign`, `emelia_send_campaign_test_email`,
+   `emelia_send_linkedin_reply`, `emelia_delete_campaign`, `emelia_delete_list`,
+   `emelia_delete_contact`, `emelia_send_email*`, `emelia_send_draft*`,
+   `emelia_remove_from_blacklist` — the owner approves every send/start/delete in the UI.
+   `add_to_blacklist` stays approval-free (compliance rule).
+
+**MCP wiring**: `emelia` MCP enabled in `opencode.json` (Bearer header — redacted on sync);
+treg via CLI on the authoring machine, via the (pre-registered) `treg` MCP on
+macmini-soludev — agent permissions allow both (`treg*` shell + `treg_*` MCP), so the 8 agent
+files are byte-identical across machines.
+
+**State**: `skills/prospection-memory/` = memory protocol (`SKILL.md`, loaded at STEP 0) +
+gitignored `state/` (decision journal, do-not-prospect list, campaign log, reply log) and
+`documents/` (inter-stage evidence files). Agents read state at step 0; only the orchestrator
+writes it. Skill edits are orchestrator-only (governance, owner directive 2026-11-30).
+
 
 ## Specialized Agents
 
@@ -120,7 +174,7 @@ permissions:
 
 ## Skills
 
-33 skills providing specialized capabilities:
+40 skills providing specialized capabilities:
 
 | Skill | Purpose |
 |-------|---------|
@@ -157,6 +211,19 @@ permissions:
 | `tester-qa` | Docker stack relaunch + curl/Chrome DevTools QA, Playwright transcription |
 | `trivyfix` | Trivy vulnerability remediation |
 | `vercel-react-best-practices` | React/Next.js performance rules from Vercel Engineering |
+
+### Prospection skills (agent-internal — only the prospection agents may load them)
+
+| Skill | Purpose |
+|-------|---------|
+| `prospection-memory` | Pipeline shared memory: load protocol (STEP 0) + gitignored state files (decision journal, do-not-prospect, campaign log, reply log) and `documents/` |
+| `prospection-pipeline-ops` | The 7 pipeline stages, hard rules, batch-report format, weekly feed routine |
+| `prospection-icp` | ICP v1 + v2 adoption-mode line-set, scoring model, deep-research mandate, governance |
+| `prospection-owner-profile` | Yohan's identity, case studies, quick numbers + `writing-style.md` voice rules |
+| `prospection-outreach-copy` | Yohan's voice, humanization hard bans, language routing, sequence design |
+| `prospection-enrichment-rules` | treg email find/verify: routing headers, verdict precedence, cost control |
+| `prospection-compliance` | GDPR/France cold-email rules: opt-outs, frequency caps, Emelia usage, approval gates |
+| `treg` | Tool-catalog usage (4,200+ tools): routed jobs, verdicts, spend discipline — prospection agents + anyone treg permits |
 
 `skills/_shared/` holds the trace protocol helpers shared by the loop skills. `commands/` contains one command shim per skill so each is invocable as `/skill-name`.
 

@@ -109,6 +109,7 @@
         { "action": "skill", "resource": "sonarfix", "effect": "allow" },
         { "action": "skill", "resource": "trivyfix", "effect": "allow" },
         { "action": "skill", "resource": "tester-qa", "effect": "allow" },
+        { "action": "skill", "resource": "telegram", "effect": "allow" },
         { "action": "skill", "resource": "documentation-writer", "effect": "allow" },
         { "action": "skill", "resource": "hexagonal-*", "effect": "allow" },
         { "action": "skill", "resource": "async-*", "effect": "allow" },
