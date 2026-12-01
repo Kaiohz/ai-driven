@@ -64,7 +64,7 @@ permissions:
   resource: treg *
   effect: allow
 - action: edit
-  resource: ~/.config/opencode/skills/prospection-memory/**
+  resource: '~/.config/opencode/skills/prospection-*/**'
   effect: allow
 - action: subagent
   resource: signal-scout
