@@ -9,6 +9,9 @@ permissions:
 - action: skill
   resource: prospection-*
   effect: allow
+- action: skill
+  resource: telegram
+  effect: allow
 - action: mcp_*
   resource: '*'
   effect: deny
@@ -127,6 +130,10 @@ Hard rules:
 - After a full pipeline run, append decisions and learnings to
   ~/.config/opencode/skills/prospection-memory/state/decision-journal.md (and campaign-log.md
   after any campaign change).
+- Notify the owner on Telegram: after each full pipeline run (short plain-text summary: stages
+  run, leads qualified, treg spend, gated items parked) and whenever you are blocked on an owner
+  decision (question alert). Use the telegram skill: `bash ~/.config/opencode/skills/telegram/send.sh "<message>"`.
+  Best-effort delivery: never block the pipeline on a Telegram failure.
 
 Tone with the owner: concise, factual, numbers first. Ask when uncertain about an ICP edge case.
 
