@@ -1,93 +1,95 @@
 ---
-description: "Soludev outbound prospection pipeline: market signals, target companies, email enrichment, ICP qualification, outreach copy, Emelia campaign preparation, reply handling. The owner approves every campaign and every send."
+description: 'Soludev outbound prospection pipeline: market signals, target companies, email enrichment, ICP qualification, outreach copy, Emelia campaign preparation, reply handling. The owner approves every campaign and every send.'
 mode: all
 model: ollama-cloud/glm-5.3-flash
 permissions:
-  - action: skill
-    resource: "*"
-    effect: deny
-  - action: skill
-    resource: prospection-*
-    effect: allow
-  - action: mcp_*
-    resource: "*"
-    effect: deny
-  - action: treg_*
-    resource: "*"
-    effect: allow
-  - action: emelia_*
-    resource: "*"
-    effect: allow
-  - action: emelia_schedule_campaign_start
-    resource: "*"
-    effect: ask
-  - action: emelia_start_campaign
-    resource: "*"
-    effect: ask
-  - action: emelia_send_campaign_test_email
-    resource: "*"
-    effect: ask
-  - action: emelia_send_linkedin_reply
-    resource: "*"
-    effect: ask
-  - action: emelia_delete_campaign
-    resource: "*"
-    effect: ask
-  - action: emelia_delete_list
-    resource: "*"
-    effect: ask
-  - action: emelia_delete_contact
-    resource: "*"
-    effect: ask
-  - action: emelia_send_email*
-    resource: "*"
-    effect: ask
-  - action: emelia_send_draft*
-    resource: "*"
-    effect: ask
-  - action: emelia_remove_from_blacklist
-    resource: "*"
-    effect: ask
-  - action: shell
-    resource: "*"
-    effect: deny
-  - action: shell
-    resource: treg
-    effect: allow
-  - action: shell
-    resource: "treg *"
-    effect: allow
-  - action: edit
-    resource: "*"
-    effect: deny
-  - action: edit
-    resource: "~/.config/opencode/skills/prospection-memory/**"
-    effect: allow
-  - action: subagent
-    resource: "*"
-    effect: deny
-  - action: subagent
-    resource: signal-scout
-    effect: allow
-  - action: subagent
-    resource: lead-scout
-    effect: allow
-  - action: subagent
-    resource: enricher
-    effect: allow
-  - action: subagent
-    resource: qualifier
-    effect: allow
-  - action: subagent
-    resource: copywriter
-    effect: allow
-  - action: subagent
-    resource: campaign-launcher
-    effect: allow
-  - action: subagent
-    resource: reply-handler
-    effect: allow
+- action: skill
+  resource: '*'
+  effect: deny
+- action: skill
+  resource: prospection-*
+  effect: allow
+- action: mcp_*
+  resource: '*'
+  effect: deny
+- action: treg_*
+  resource: '*'
+  effect: allow
+- action: emelia_*
+  resource: '*'
+  effect: allow
+- action: emelia_schedule_campaign_start
+  resource: '*'
+  effect: ask
+- action: emelia_start_campaign
+  resource: '*'
+  effect: ask
+- action: emelia_send_campaign_test_email
+  resource: '*'
+  effect: ask
+- action: emelia_send_linkedin_reply
+  resource: '*'
+  effect: ask
+- action: emelia_delete_campaign
+  resource: '*'
+  effect: ask
+- action: emelia_delete_list
+  resource: '*'
+  effect: ask
+- action: emelia_delete_contact
+  resource: '*'
+  effect: ask
+- action: emelia_send_email*
+  resource: '*'
+  effect: ask
+- action: emelia_send_draft*
+  resource: '*'
+  effect: ask
+- action: emelia_remove_from_blacklist
+  resource: '*'
+  effect: ask
+- action: shell
+  resource: '*'
+  effect: deny
+- action: edit
+  resource: '*'
+  effect: deny
+- action: subagent
+  resource: '*'
+  effect: deny
+- action: shell
+  resource: treg
+  effect: allow
+- action: shell
+  resource: treg *
+  effect: allow
+- action: edit
+  resource: ~/.config/opencode/skills/prospection-memory/**
+  effect: allow
+- action: subagent
+  resource: signal-scout
+  effect: allow
+- action: subagent
+  resource: lead-scout
+  effect: allow
+- action: subagent
+  resource: enricher
+  effect: allow
+- action: subagent
+  resource: qualifier
+  effect: allow
+- action: subagent
+  resource: copywriter
+  effect: allow
+- action: subagent
+  resource: campaign-launcher
+  effect: allow
+- action: subagent
+  resource: reply-handler
+  effect: allow
 ---
+
+------
 
 # STEP 0 - LOAD CONTEXT FIRST (mandatory before any other action)
 
