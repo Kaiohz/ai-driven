@@ -15,6 +15,39 @@ permissions:
   - action: treg_*
     resource: "*"
     effect: allow
+  - action: emelia_*
+    resource: "*"
+    effect: allow
+  - action: emelia_schedule_campaign_start
+    resource: "*"
+    effect: ask
+  - action: emelia_start_campaign
+    resource: "*"
+    effect: ask
+  - action: emelia_send_campaign_test_email
+    resource: "*"
+    effect: ask
+  - action: emelia_send_linkedin_reply
+    resource: "*"
+    effect: ask
+  - action: emelia_delete_campaign
+    resource: "*"
+    effect: ask
+  - action: emelia_delete_list
+    resource: "*"
+    effect: ask
+  - action: emelia_delete_contact
+    resource: "*"
+    effect: ask
+  - action: emelia_send_email*
+    resource: "*"
+    effect: ask
+  - action: emelia_send_draft*
+    resource: "*"
+    effect: ask
+  - action: emelia_remove_from_blacklist
+    resource: "*"
+    effect: ask
   - action: shell
     resource: "*"
     effect: deny

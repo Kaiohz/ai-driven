@@ -97,7 +97,7 @@ brain used for ICP scoring and copywriting.
 
 | Agent | Mode | treg | emelia MCP | Key skills |
 |-------|------|------|------------|------------|
-| `prospection-orchestrator` | `all` (primary or subagent) | ✅ | ✖ (delegates) | prospection-memory, pipeline-ops, icp, owner-profile |
+| `prospection-orchestrator` | `all` (primary or subagent) | ✅ | ✅ **gated** (consolidations) | prospection-memory, pipeline-ops, icp, owner-profile |
 | `signal-scout` | subagent | ✅ | ✖ | pipeline-ops, icp, treg |
 | `lead-scout` | subagent | ✅ | ✖ | icp, treg |
 | `enricher` | subagent | ✅ | ✖ | enrichment-rules, treg |
