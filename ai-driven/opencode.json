@@ -395,26 +395,6 @@
           "action": "skill",
           "resource": "performance-audit",
           "effect": "allow"
-        },
-        {
-          "action": "treg_*",
-          "resource": "*",
-          "effect": "allow"
-        },
-        {
-          "action": "emelia_*",
-          "resource": "*",
-          "effect": "allow"
-        },
-        {
-          "action": "shell",
-          "resource": "treg",
-          "effect": "allow"
-        },
-        {
-          "action": "shell",
-          "resource": "treg *",
-          "effect": "allow"
         }
       ]
     }
