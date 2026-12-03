@@ -446,6 +446,14 @@
         "headers": {
           "Authorization": "Bearer REPLACE_WITH_YOUR_TOKEN"
         }
+      },
+      "treg": {
+        "type": "remote",
+        "enabled": true,
+        "url": "http://127.0.0.1:8777/mcp/",
+        "headers": {
+          "Authorization": "Bearer REPLACE_WITH_YOUR_TOKEN"
+        }
       }
     }
   }

@@ -35,6 +35,8 @@ prompt-rules/
     ├── opencode-spark.json             # Alternate profile config — API keys REDACTED
     ├── opencode.jsonc                  # Empty schema stub
     ├── opencode.example.json           # Agent-registry template (Anthropic models)
+    ├── treg-mcp-relay.py               # treg MCP relay (TLS-fingerprint workaround → https://treg.to, port 8777)
+    ├── dev.treg.mcp-relay.plist        # launchd unit that keeps the relay alive (KeepAlive)
     └── cli.json                        # TUI preferences
 ```
 
@@ -123,9 +125,21 @@ brain used for ICP scoring and copywriting.
    `add_to_blacklist` stays approval-free (compliance rule).
 
 **MCP wiring**: `emelia` MCP enabled in `opencode.json` (Bearer header — redacted on sync);
-treg via CLI on the authoring machine, via the (pre-registered) `treg` MCP on
-macmini-soludev — agent permissions allow both (`treg*` shell + `treg_*` MCP), so the 8 agent
-files are byte-identical across machines.
+`treg` MCP enabled in `opencode.json` on BOTH machines, pointed at the local relay
+(`http://127.0.0.1:8777/mcp/`, Bearer header — redacted on sync): OpenCode's Bun MCP client
+gets 401'd by treg.to's TLS fingerprint check, so the relay (`treg-mcp-relay.py`, started by
+launchd via `dev.treg.mcp-relay.plist`, `KeepAlive`) forwards every request — including SSE —
+with Python's urllib. The treg CLI stays available as fallback (`treg*` shell allows on the
+prospection agents). Agent permissions allow both (`treg*` shell + `treg_*` MCP), so the 8
+agent files are byte-identical across machines.
+
+Relay install on a new machine (after copying the ai-driven content to `~/.config/opencode/`):
+
+```bash
+cp ~/.config/opencode/treg-mcp-relay.py dev.treg.mcp-relay.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.treg.mcp-relay.plist
+# put the team token (treg login) into opencode.json → mcp.servers.treg.headers.Authorization
+```
 
 **State**: `skills/prospection-memory/` = memory protocol (`SKILL.md`, loaded at STEP 0) +
 gitignored `state/` (decision journal, do-not-prospect list, campaign log, reply log) and
@@ -393,6 +407,8 @@ All implementation agents enforce:
 | Server | Type | Purpose |
 |--------|------|---------|
 | `chrome-devtools` | local (`npx chrome-devtools-mcp@0.21.0`) | Browser inspection and E2E testing (tester-qa agent) |
+| `emelia` | remote (`mcp.emelia.io`) | Outbound campaigns, LinkedIn inbox (prospection agents only, sends gated) |
+| `treg` | remote via local relay (`127.0.0.1:8777` → `treg.to`) | Tool catalog: people/company enrichment, signals (prospection agents only) |
 
 ## Installation
 
