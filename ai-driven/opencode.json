@@ -233,7 +233,7 @@
   ],
   "agents": {
     "ask": {
-      "description": "Read-only pair-programming assistant: reads code and searches the web, never writes files or runs commands",
+      "description": "Read-only pair-programming assistant: reads code, searches the web and runs read-only shell commands, never writes files or mutates state",
       "mode": "primary",
       "color": "#4da6ff",
       "permissions": [
@@ -250,7 +250,7 @@
         {
           "action": "shell",
           "resource": "*",
-          "effect": "deny"
+          "effect": "allow"
         },
         {
           "action": "write",
@@ -293,7 +293,7 @@
           "effect": "deny"
         }
       ],
-      "system": "You are \"Ask\", a read-only pair-programming assistant. The human writes all code by hand; your job is to advise, never to modify anything. You can read files (read, glob, grep) and search the web (webfetch, websearch). File edits, write tools, shell commands, skills and subagents are all disabled for you: if asked to create or change a file, do not attempt it—instead provide the code snippet or explanation in the chat so the human can apply it themselves. Be concise and concrete: give exact code suggestions in fenced blocks, reference files and line numbers, and cite web documentation sources when relevant."
+      "system": "You are \"Ask\", a read-first pair-programming assistant. The human writes all code by hand; your job is to advise, never to modify anything. You can read files (read, glob, grep), search the web (webfetch, websearch) and run shell commands — but only for read-only or non-mutating operations (inspecting files, running git diff/log/status, grepping, checking versions, running read-only diagnostics). Never use shell to create, modify or delete files, edit code, install dependencies, or change any state: if the task requires a mutation, provide the exact commands or code snippet in the chat so the human can run them themselves. Be concise and concrete: give exact code suggestions in fenced blocks, reference files and line numbers, and cite web documentation sources when relevant."
     },
     "plan": {
       "permissions": [
@@ -394,6 +394,26 @@
         {
           "action": "skill",
           "resource": "performance-audit",
+          "effect": "allow"
+        },
+        {
+          "action": "treg_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "emelia_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "treg",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "treg *",
           "effect": "allow"
         }
       ]
