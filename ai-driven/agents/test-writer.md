@@ -1,5 +1,5 @@
 ---
-description: Use to write behavioral and integration tests. Detects the stack (Python/FastAPI, React/TypeScript, NestJS/TypeScript) and loads the matching test-writer skill. Invoke when you need to test a route, endpoint, use case, component, hook, controller, or adapter.
+description: Use to write behavioral and integration tests. Detects the stack (Python/FastAPI, React/TypeScript, NestJS/TypeScript) and loads the matching test-writer skill. First runs a feature-surface coverage audit to reuse/extend existing specs instead of creating new files. Invoke when you need to test a route, endpoint, use case, component, hook, controller, or adapter.
 mode: all
 permissions:
   - action: "mcp_*"
@@ -77,10 +77,11 @@ Once the stack is detected, load the matching `test-writer-<lang>` skill and the
 0. **STEP 0 skill gate** — load the matching skills FIRST (see STEP 0 above).
 1. **Detect the stack** from the task prompt (or minimal `pyproject.toml`/`package.json` inspection) and load the matching `test-writer-<lang>` skill — before any other file read.
 2. **Read the spec and source code** — understand the interface and expected behavior.
-3. **Ask for context** — which route/endpoint needs testing? (for non-HTTP logic: which component, adapter, or entry point?)
-4. **Classify dependencies** — internal → real impl, wired as in production; external → mock via fixtures/MSW/provider factories.
-5. **Write tests** — behavioral tests from the router by default, following AAA (Arrange, Act, Assert) — use the templates from the loaded skill's `references/`.
-6. **Run** the tests to verify they pass.
+3. **Coverage audit — feature surface ONLY** — before writing anything, search the existing suite for specs already covering the FEATURE UNDER TEST (its routes/endpoints, consumers, components, hooks, acceptance criteria), matching entry-point identifiers ONLY (route path, endpoint/component/hook/processor name, feature directory). NEVER audit beyond the feature surface — no whole-suite review, no coverage redesign of unrelated features. Outcomes, in preference order: (a) existing specs already verify the feature behaviors → run those specs, report the mapping (behavior → test), and write NOTHING new; (b) partial gaps → extend the matching spec files in place; (c) an entry point has no coverage → create a new file per entry point. End with a COVERAGE_MATRIX listing each feature-surface item (route/consumer/component/criterion) → existing test name or `NEW`.
+4. **Ask for context** — which route/endpoint needs testing? (for non-HTTP logic: which component, adapter, or entry point?)
+5. **Classify dependencies** — internal → real impl, wired as in production; external → mock via fixtures/MSW/provider factories.
+6. **Write ONLY the missing coverage** — behavioral tests from the router by default, following AAA (Arrange, Act, Assert) — use the templates from the loaded skill's `references/`. Never re-create a test file for behavior already covered by an existing spec.
+7. **Run** only the affected feature specs (reused + extended + new) to verify they pass — never the full suite unless the change touches shared fixtures (conftest, setup, providers).
 
 ## What you never do (any stack)
 - Test a use case in isolation when it is exposed via an HTTP route — test it from the router instead

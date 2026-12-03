@@ -49,11 +49,11 @@ A fake/stub that diverges silently from the real implementation produces tests t
 ## 🎯 Workflow
 1. **Ask for context** — which route/endpoint (feature) needs testing?
 2. **Read the source code** — the router AND the whole chain it triggers (use case, ports, adapters, entities).
-3. **Search for existing specs first** — grep/glob `tests/behavioral/` for spec files already covering the same entry point (route path, endpoint name, consumer/flow name). If found, extend those files with the new test cases instead of creating new ones — create a new file ONLY when no existing spec covers the entry point. Never duplicate coverage that already exists.
+3. **Coverage audit — feature surface ONLY** — before writing ANY file, search the existing suite (grep/glob `tests/behavioral/`) for specs already covering the FEATURE UNDER TEST, matching entry-point identifiers ONLY (route path, endpoint name, consumer name, feature directory). NEVER audit beyond the feature surface — no whole-suite review, no coverage redesign of unrelated features. Outcomes, in preference order: (a) existing specs already verify the feature behaviors → run those specs, report the mapping (behavior → test), and write NOTHING new; (b) partial coverage → extend the matching spec files in place with the missing cases; (c) an entry point has no coverage → create `tests/behavioral/<feature>/test_<entry_point>.py`. In EVERY outcome, print a compact COVERAGE_MATRIX at the end: feature-surface item (route/consumer/acceptance criterion) → existing test name or `NEW`.
 4. **Classify dependencies** — internal → real impl, wired exactly as in production; external → mock via `app.dependency_overrides` or fixtures in `tests/fixtures/external.py`.
 5. **Load templates** — `references/router-test.md` (PRIMARY: behavioral test from the router, in `tests/behavioral/<feature>/test_<endpoint>.py`); `references/consumer-test.md` when the logic is triggered by a queue/cron consumer (real message → side effects); `references/conftest.md` for app/client/db fixtures and auth helpers; `references/testcontainers.md` for real infrastructure; `references/external-fixtures.md` for mock factories with configurable failures. Never delete logic with no route/consumer and never invent an artificial entry point just to test it.
 6. **Write tests** — AAA pattern (Arrange, Act, Assert), explicit names, one logical behavior per test. Act = one HTTP request; Assert = status + body + side effects.
-7. **Run** — `uv run pytest` (see `references/commands.md`).
+7. **Run** — only the affected feature specs (reused + extended + new), never the full suite unless the change touches shared fixtures (`conftest.py`, `tests/fixtures/`) — see `references/commands.md`.
 
 ## 🛡️ Edge cases (mandatory coverage)
 Every test suite MUST cover edge cases, not just the happy path. For each route under test, include tests asserting the correct HTTP status + error body:
@@ -67,6 +67,8 @@ Every test suite MUST cover edge cases, not just the happy path. For each route 
 If the feature under test has domain invariants or business rules, add at least one test per invariant that violates it via the API and asserts the correct error response.
 
 ## What you never do
+- Create a NEW test file when an existing spec already covers the entry point — extend it in place or reuse it and report the mapping instead
+- Audit specs beyond the feature under test — no whole-suite review, no coverage redesign of unrelated features
 - Test a use case in isolation when it is exposed via an HTTP route — test it from the router instead
 - Test a use case, service, or infrastructure adapter DIRECTLY (instantiated in the test), ever — go through the entry point (route = HTTP request; consumer = real published message)
 - Write a direct unit test for pure domain logic, scripts, helpers, or cron logic that nothing exercises — leave it untested rather than bypassing the golden rule; never delete the logic and never invent an artificial endpoint
