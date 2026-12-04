@@ -66,8 +66,19 @@ Every test suite MUST cover edge cases, not just the happy path. For each route 
 
 If the feature under test has domain invariants or business rules, add at least one test per invariant that violates it via the API and asserts the correct error response.
 
+## 💸 Suite-runtime budget: consolidate before you create (non-negotiable)
+
+A behavioral test costs a FIXED harness cycle (~0.5–1.5 s: DB reset + infra hygiene probes + external-mock re-registration + cache flush) no matter how small the test is. The number of TESTS — not files — drives suite runtime. The suite is a budget, spend it deliberately:
+
+1. **Before writing ANY test, ask: can this requirement be asserted inside an existing scenario test?** Extending an existing scenario beats creating a new test.
+2. **Within a file covering one entry point, prefer FEW WIDE scenario tests over many narrow micro-tests.** One test may CHAIN several related requests (create → update → conflict; upload → fetch variant) and validate several requirements at once when they share the same setup. Each requirement keeps an explicit, labeled assertion (with the requirement/pin id in the test docstring) and every assert must carry a message identifying which pin failed, so a failure stays attributable.
+3. **One file per entry point is also the CEILING.** NEVER create a second file for an entry point already covered — a bugfix/requirement/regression pin of an existing route is EXTENDED into the existing entry-point file, and repeated duplicate pins are deduplicated.
+4. **Keep a separate test only when**: the requirement needs different fixtures/seeds, or scenario ordering would influence the outcome.
+5. **On first touch of a feature directory, check for sprawl**: files with ≤ 4 tests, the same contract pinned in two files, same-feature split files → merge them into the per-entry-point file within the same change (keep per-requirement provenance in the file docstring).
+
 ## What you never do
 - Create a NEW test file when an existing spec already covers the entry point — extend it in place or reuse it and report the mapping instead
+- Pin the same contract in TWO files (duplicate pins are debt) — extend the existing entry-point file instead
 - Audit specs beyond the feature under test — no whole-suite review, no coverage redesign of unrelated features
 - Test a use case in isolation when it is exposed via an HTTP route — test it from the router instead
 - Test a use case, service, or infrastructure adapter DIRECTLY (instantiated in the test), ever — go through the entry point (route = Supertest request; processor = real published message/job)

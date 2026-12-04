@@ -50,8 +50,19 @@ Every test suite MUST cover edge cases, not just the happy path. For each compon
 
 If the component/hook has validation logic or business rules, add at least one test per rule that violates it and asserts the correct error/fallback UI.
 
+## 💸 Suite-runtime budget: consolidate before you create (non-negotiable)
+
+A behavioral test costs a FIXED harness cycle (render + providers + MSW server start/stop) no matter how small the test is. The number of TESTS — not files — drives suite runtime. The suite is a budget, spend it deliberately:
+
+1. **Before writing ANY test, ask: can this requirement be asserted inside an existing scenario test?** Extending an existing scenario beats creating a new test.
+2. **Within a file covering one component/hook entry point, prefer FEW WIDE scenario tests over many narrow micro-tests.** One test may CHAIN several related interactions (type → submit → verify error → fix → verify success) and validate several requirements at once when they share the same setup. Each requirement keeps an explicit, labeled assertion (with the requirement/ac id in the test docstring) so a failure stays attributable.
+3. **One file per component/hook is also the CEILING.** NEVER create a second file for a surface already covered — a bugfix/requirement/regression pin of an existing component is EXTENDED into the existing file, and repeated duplicate pins are deduplicated.
+4. **Keep a separate test only when**: the requirement needs different setup/fixtures, or the interaction order would influence the outcome.
+5. **On first touch of a feature directory, check for sprawl**: files with ≤ 4 tests, the same contract pinned in two files, same-feature split files → merge them into the per-surface file within the same change (keep per-requirement provenance in the file docstring).
+
 ## What you never do
 - Create a NEW test file when an existing spec already covers the entry point — extend it in place or reuse it and report the mapping instead
+- Pin the same contract in TWO files (duplicate pins are debt) — extend the existing file instead
 - Audit specs beyond the feature under test — no whole-suite review, no coverage redesign of unrelated features
 - Write a fake store, fake context, or fake hook to replace a real internal implementation
 - Mock a React component under test or any component in its subtree
