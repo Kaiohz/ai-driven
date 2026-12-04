@@ -50,6 +50,15 @@ Every test suite MUST cover edge cases, not just the happy path. For each compon
 
 If the component/hook has validation logic or business rules, add at least one test per rule that violates it and asserts the correct error/fallback UI.
 
+## ⚡ Parallel execution — non-negotiable compatibility
+
+Vitest runs tests in worker threads by default. Your tests must therefore:
+
+1. Be order-independent: each test seeds its own state (component props, MSW handlers via `server.use`) and relies only on per-test resets (`beforeEach` cleanup) — never on state left by another test.
+2. Share NO mutable module-level state across tests that is not reset in a fixture (stores, module mocks).
+3. Carry slack in any `waitFor` timeout assertion.
+4. Verify with the default worker-pool run when shared setup changes (never force `--no-threads` in config as a workaround for order-dependence — fix the test instead).
+
 ## 💸 Suite-runtime budget: consolidate before you create (non-negotiable)
 
 A behavioral test costs a FIXED harness cycle (render + providers + MSW server start/stop) no matter how small the test is. The number of TESTS — not files — drives suite runtime. The suite is a budget, spend it deliberately:

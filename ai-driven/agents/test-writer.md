@@ -72,6 +72,7 @@ Once the stack is detected, load the matching `test-writer-<lang>` skill and the
 - **Real implementations** for ALL internal components (repositories, services, use cases, domain objects, hooks, stores)
 - **Mocks** ONLY for outbound adapters toward external systems (third-party APIs, email, S3, Stripe, payment gateways)
 - **Real infrastructure** via testcontainers for real Postgres / Redis / Kafka / RabbitMQ / LocalStack — Docker is a hard requirement; fail fast with a clear error when it is unavailable (no SQLite fallback)
+- **Parallel-execution safe** — CI runs test suites with parallel workers (pytest `-n 4 --dist loadfile` / jest `--maxWorkers` / vitest worker pool). Every test MUST be independent: it seeds its own state, never relies on suite/file ordering or state left by another test (the DB is reset per test; anything else must be re-created by the test itself), and timing-based assertions carry slack for a 4× concurrent machine. A test that only passes because "an earlier test prepared something" is a bug under `--dist loadfile`.
 
 ## When I am invoked
 0. **STEP 0 skill gate** — load the matching skills FIRST (see STEP 0 above).
@@ -81,7 +82,7 @@ Once the stack is detected, load the matching `test-writer-<lang>` skill and the
 4. **Ask for context** — which route/endpoint needs testing? (for non-HTTP logic: which component, adapter, or entry point?)
 5. **Classify dependencies** — internal → real impl, wired as in production; external → mock via fixtures/MSW/provider factories.
 6. **Write ONLY the missing coverage** — behavioral tests from the router by default, following AAA (Arrange, Act, Assert) — use the templates from the loaded skill's `references/`. Never re-create a test file for behavior already covered by an existing spec.
-7. **Run** only the affected feature specs (reused + extended + new) to verify they pass — never the full suite unless the change touches shared fixtures (conftest, setup, providers).
+7. **Run** only the affected feature specs (reused + extended + new) to verify they pass — never the full suite unless the change touches shared fixtures (conftest, setup, providers). If shared fixtures changed, rerun the full suite in the repository's parallel CI shape (e.g. `pytest -n 4 --dist loadfile` for Python/FastAPI) — new tests must pass under parallel workers, not only serially.
 
 ## What you never do (any stack)
 - Test a use case in isolation when it is exposed via an HTTP route — test it from the router instead

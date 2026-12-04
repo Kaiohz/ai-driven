@@ -66,6 +66,16 @@ Every test suite MUST cover edge cases, not just the happy path. For each route 
 
 If the feature under test has domain invariants or business rules, add at least one test per invariant that violates it via the API and asserts the correct error response.
 
+## ⚡ Parallel execution (pytest xdist — non-negotiable compatibility)
+
+The CI runs the behavioral suite in parallel: `pytest -n 4 --dist loadfile` (see this repo's `pyproject.toml` comments). Each xdist worker is a separate PROCESS that owns its OWN testcontainers stack (session-scoped fixtures are per-worker), and `--dist loadfile` keeps each test file whole on one worker. Your tests must therefore hold ALL of these invariants:
+
+1. **File-internal independence**: within a file, each test seeds everything it needs and relies only on the per-test DB reset (conftest's `clean_db_per_test` + Valkey flush + hygiene probes). Anything shared across tests of the same file that is NOT wiped per test (module-level caches, LLM `@cached` extraction keyed by content hash, class attributes) must be keyed uniquely or reset by the test itself.
+2. **No `asyncio.run()` / `asyncio.Runner` inside behavioral tests** — they unset the session event loop that all session-scoped async fixtures (engines, publishers, cache adapter) are bound to. Use the running session loop; wrap sync third-party code with `asyncio.to_thread` / `run_in_executor` instead. `pytest-asyncio >= 1.2.0` is a HARD requirement (1.0.0 silently poisons every test scheduled after an `asyncio.run()` under xdist — "There is no current event loop", all coroutines "never awaited").
+3. **Timing assertions carry slack for 4× concurrent load** — deadline/wait budgets (e.g. `deadline_seconds=15`) and heartbeat contracts must stay safe when the machine is 4 workers deep; never assert wall-clock precision.
+4. **Migration/schema-drift tests** (alembic up/down, schema parity) manipulate their own worker's database — never assume a migration was run by another test; run what you assert.
+5. **Verify in the CI shape when it matters**: after writing tests, run the affected files serially; if your change touches shared fixtures (conftest, `tests/fixtures/`), also rerun with `-n 4 --dist loadfile` (full suite) — new tests must pass under parallel workers, not only serially. Do NOT add `-n` to `addopts` in `pyproject.toml` — parallelism stays a command-line/CI choice.
+
 ## 💸 Suite-runtime budget: consolidate before you create (non-negotiable)
 
 A behavioral test costs a FIXED harness cycle (~0.5–1.5 s: DB reset + infra hygiene probes + external-mock re-registration + cache flush) no matter how small the test is. The number of TESTS — not files — drives suite runtime. The suite is a budget, spend it deliberately:

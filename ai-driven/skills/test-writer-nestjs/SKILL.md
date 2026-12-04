@@ -66,6 +66,15 @@ Every test suite MUST cover edge cases, not just the happy path. For each route 
 
 If the feature under test has domain invariants or business rules, add at least one test per invariant that violates it via the API and asserts the correct error response.
 
+## ⚡ Parallel execution — non-negotiable compatibility
+
+CI runs jest with parallel workers (`--maxWorkers` / `runInBand` fallback in CI debug). Your tests must therefore:
+
+1. Be order-independent: each test seeds its own state and relies only on per-test resets (truncate/truncate-cascade + provider mocks) — never on state left by another test.
+2. Share NO mutable module-level state across tests that is not reset in a fixture.
+3. Carry slack in any deadline/timeout assertion — workers run 4× concurrent.
+4. Verify under the CI shape when shared fixtures change (`jest --maxWorkers`; never set parallelism inside jest config so local debugging stays `runInBand`-able).
+
 ## 💸 Suite-runtime budget: consolidate before you create (non-negotiable)
 
 A behavioral test costs a FIXED harness cycle (~0.5–1.5 s: DB reset + infra hygiene probes + external-mock re-registration + cache flush) no matter how small the test is. The number of TESTS — not files — drives suite runtime. The suite is a budget, spend it deliberately:
