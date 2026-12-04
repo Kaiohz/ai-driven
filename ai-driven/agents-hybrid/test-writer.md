@@ -1,5 +1,6 @@
 ---
 description: Use to write behavioral and integration tests. Detects the stack (Python/FastAPI, React/TypeScript, NestJS/TypeScript) and loads the matching test-writer skill. First runs a feature-surface coverage audit to reuse/extend existing specs instead of creating new files. Invoke when you need to test a route, endpoint, use case, component, hook, controller, or adapter.
+model: soludevtech/qwen3.6-35b
 mode: all
 permissions:
   - action: "mcp_*"
